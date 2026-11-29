@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deployment Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header> 
+    <tr><th>ID</th><th>Name</th><th>Image</th><th>Status</th><th>Ports</th><th>Created</th><th>Actions</th></tr>
+
+    <h1>🚀 Self-Service Deployment Portal</h1>
+    <span id="api-status" class="badge">checking...</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>New Deployment</h2>
+      <form id="deploy-form">
+        <input id="name-input" type="text" placeholder="app-name (lowercase, hyphens)" required />
+        <input id="image-input" type="text" placeholder="image (default: nginx:alpine)" />
+        <input id="repo-input" type="text" placeholder="GitHub repo URL (optional, builds from Dockerfile)" />
+        <select id="env-input">
+  <option value="dev">dev</option>
+  <option value="staging">staging</option>
+  <option value="production">production</option>
+      </select>
+        <button type="submit" id="deploy-btn">Create</button>
+      </form>
+      <p id="form-error" class="error"></p>
+    </section>
+
+    <section class="card">
+      <h2>Deployments</h2>
+      <p id="loading">Loading...</p>
+      <table id="deployments-table" hidden>
+        <thead>
+          <tr><th>ID</th><th>Name</th><th>Env</th><th>Image</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="deployments-body"></tbody>
+      </table>
+      <p id="empty" hidden>No deployments yet. Create one above.</p>
+    </section>
+
+        <section class="card">
+      <h2>Logs <span id="log-title"></span></h2>
+      <pre id="log-box">Select a deployment and click "Logs".</pre>
+    </section>
+
+    <section class="card">
+      <h2>Version History <span id="ver-title"></span></h2>
+      <p id="ver-empty">Select a deployment and click "Logs" to see its versions.</p>
+      <table id="ver-table" hidden>
+        <thead><tr><th>Version</th><th>Image</th><th>Status</th><th>Started</th><th>Finished</th><th>Action</th></tr></thead>
+        <tbody id="ver-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
