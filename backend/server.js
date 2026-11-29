@@ -34,6 +34,7 @@ app.get('/api/health', async (req, res) => {
 // CREATE a deployment record
 // CREATE a deployment record
 // CREATE a deployment record
+// CREATE a deployment record
 app.post('/api/deployments', async (req, res) => {
   const { name, app_image, environment = 'dev', repo_url } = req.body;
 
@@ -45,12 +46,18 @@ app.post('/api/deployments', async (req, res) => {
   if (!['dev', 'staging', 'production'].includes(environment)) {
     return res.status(400).json({ error: 'Environment must be dev, staging or production.' });
   }
+
   const repo = (repo_url || '').trim().replace(/\/$/, '');
   if (repo && (repo.length > 300 || !REPO_REGEX.test(repo))) {
     return res.status(400).json({ error: 'Repo must look like https://github.com/user/repo' });
   }
+
+  const img = (app_image || '').trim();
+  if (!image || image.length > 200 || image.includes('://') || !IMAGE_REGEX.test(image)) {    return res.status(400).json({ error: 'Invalid image name, e.g. nginx:alpine' });
+  }
+
   // for repo deployments the real image tag is created at build time
-  const image = repo ? `${name}:unbuilt` : (app_image || null);
+  const image = repo ? `${name}:unbuilt` : (img || null);
 
   try {
     const result = await db.query(
@@ -70,7 +77,6 @@ app.post('/api/deployments', async (req, res) => {
     res.status(500).json({ error: 'Failed to create deployment.' });
   }
 });
-
 
 
 
@@ -334,6 +340,11 @@ app.post('/api/deployments/:id/rebuild', async (req, res) => {
     res.status(500).json({ error: 'Failed to start rebuild.' });
   }
 });
+
+
+// A stray network/Docker error must never kill the whole API
+process.on('uncaughtException', (err) => console.error('Uncaught exception:', err.message));
+process.on('unhandledRejection', (err) => console.error('Unhandled rejection:', err && err.message));
 
 
 const PORT = process.env.PORT || 3000;

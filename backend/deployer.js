@@ -28,11 +28,11 @@ function pullImage(image) {
   return new Promise((resolve, reject) => {
     docker.pull(image, (err, stream) => {
       if (err) return reject(err);
+      stream.on('error', reject);
       docker.modem.followProgress(stream, (err2) => (err2 ? reject(err2) : resolve()));
     });
   });
 }
-
 async function startVersion(id, image) {
   const r = await db.query(
     `INSERT INTO deployment_versions (deployment_id, version, image)
