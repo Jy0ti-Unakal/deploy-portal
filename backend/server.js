@@ -1,4 +1,13 @@
 require('dotenv').config();
+const crypto = require('crypto');
+const mailer = require('./mailer');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const cookieParser = require('cookie-parser');
+const path = require('path');
+
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) { console.error('JWT_SECRET is missing in .env'); process.exit(1); }
 const express = require('express');
 const cors = require('cors');
 const db = require('./db');
@@ -7,11 +16,161 @@ const deployer = require('./deployer');
 const app = express();
 app.use(cors());
 app.use(express.json());
-app.use(express.static(require('path').join(__dirname, '..', 'public')));
+app.use(cookieParser());
+
+// ---- authentication helpers ----
+const COOKIE = 'portal_token';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const cleanEmail = (v) => String(v || '').trim().toLowerCase();
+const pwError = (p, c) => {
+  if (p.length < 8 || p.length > 72) return 'Password must be 8 to 72 characters.';
+  if (c !== undefined && p !== c) return 'Passwords do not match.';
+  return null;
+};
+const signToken = (u, remember) =>
+  jwt.sign({ id: u.id, email: u.email }, JWT_SECRET, { expiresIn: remember ? '30d' : '8h' });
+const readUser = (req) => {
+  try { return jwt.verify(req.cookies[COOKIE], JWT_SECRET); } catch { return null; }
+};
+const setCookie = (res, token, remember) => {
+  const opts = { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' };
+  if (remember) opts.maxAge = 30 * 24 * 3600 * 1000; // otherwise a session cookie
+  res.cookie(COOKIE, token, opts);
+};
+function requireAuth(req, res, next) {
+  const u = readUser(req);
+  if (!u) return res.status(401).json({ error: 'Please log in.' });
+  req.user = u;
+  next();
+}
+
+// The dashboard page is only served to logged-in users
+const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+app.get('/', (req, res) => {
+  if (!readUser(req)) return res.redirect('/login.html');
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+});
+app.get('/index.html', (req, res) => res.redirect('/'));
+app.use(express.static(PUBLIC_DIR, { index: false }));
+
+// ---- auth routes ----
+app.post('/api/auth/register', async (req, res) => {
+  const name = String(req.body.full_name || '').trim();
+  const email = cleanEmail(req.body.email);
+  const password = String(req.body.password || '');
+  if (name.length < 2 || name.length > 100) return res.status(400).json({ error: 'Enter your full name.' });
+  if (email.length > 254 || !EMAIL_RE.test(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
+  const pe = pwError(password, String(req.body.confirm_password ?? ''));
+  if (pe) return res.status(400).json({ error: pe });
+  try {
+    const hash = await bcrypt.hash(password, 10);
+    await db.query('INSERT INTO users (full_name, email, password_hash) VALUES ($1, $2, $3)', [name, email, hash]);
+    res.status(201).json({ ok: true });
+  } catch (err) {
+    if (err.code === '23505') return res.status(409).json({ error: 'That email is already registered. Try signing in.' });
+    console.error(err);
+    res.status(500).json({ error: 'Failed to create account.' });
+  }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  const email = cleanEmail(req.body.email);
+  const password = String(req.body.password || '');
+  const remember = req.body.remember === true;
+  if (!EMAIL_RE.test(email) || !password) return res.status(400).json({ error: 'Enter your email and password.' });
+  try {
+    const r = await db.query('SELECT id, email, password_hash FROM users WHERE email = $1', [email]);
+    const user = r.rows[0];
+    if (!user) {
+      return res.status(404).json({
+        code: 'NO_ACCOUNT',
+        error: "You don't have a deployment account yet. Create one to get started.",
+      });
+    }
+    if (!(await bcrypt.compare(password, user.password_hash))) {
+      return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+    setCookie(res, signToken(user, remember), remember);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Login failed.' });
+  }
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  res.clearCookie(COOKIE);
+  res.json({ ok: true });
+});
+
+app.get('/api/auth/me', requireAuth, async (req, res) => {
+  try {
+    const r = await db.query('SELECT email, full_name FROM users WHERE id = $1', [req.user.id]);
+    if (!r.rows[0]) return res.status(401).json({ error: 'Please log in.' });
+    res.json({ email: r.rows[0].email, name: r.rows[0].full_name });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to load profile.' });
+  }
+});
+
+// Forgot password: same reply whether or not the account exists
+app.post('/api/auth/forgot', async (req, res) => {
+  const email = cleanEmail(req.body.email);
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
+  const generic = { message: 'If a deployment account exists for that email, a reset link has been sent.' };
+  try {
+    const r = await db.query('SELECT id FROM users WHERE email = $1', [email]);
+    if (r.rows[0]) {
+      const token = crypto.randomBytes(32).toString('hex');
+      const hash = crypto.createHash('sha256').update(token).digest('hex'); // only the hash is stored
+      await db.query('DELETE FROM password_resets WHERE user_id = $1 AND used_at IS NULL', [r.rows[0].id]);
+      await db.query(
+        `INSERT INTO password_resets (user_id, token_hash, expires_at)
+         VALUES ($1, $2, NOW() + INTERVAL '30 minutes')`,
+        [r.rows[0].id, hash]
+      );
+      const base = process.env.APP_URL || `http://localhost:${process.env.PORT || 3000}`;
+      await mailer.sendResetEmail(email, `${base}/reset.html?token=${token}`);
+    }
+    res.json(generic);
+  } catch (err) {
+    console.error('Forgot-password error:', err.message);
+    res.json(generic);
+  }
+});
+
+app.post('/api/auth/reset', async (req, res) => {
+  const token = String(req.body.token || '');
+  const password = String(req.body.password || '');
+  const pe = pwError(password, String(req.body.confirm_password ?? ''));
+  if (pe) return res.status(400).json({ error: pe });
+  if (!/^[a-f0-9]{64}$/.test(token)) return res.status(400).json({ error: 'This reset link is invalid or has expired.' });
+  try {
+    const hash = crypto.createHash('sha256').update(token).digest('hex');
+    // consuming the token is atomic, so a link works only once
+    const used = await db.query(
+      `UPDATE password_resets SET used_at = NOW()
+       WHERE token_hash = $1 AND used_at IS NULL AND expires_at > NOW() RETURNING user_id`,
+      [hash]
+    );
+    if (!used.rows[0]) return res.status(400).json({ error: 'This reset link is invalid or has expired.' });
+    const pwHash = await bcrypt.hash(password, 10);
+    await db.query('UPDATE users SET password_hash = $1 WHERE id = $2', [pwHash, used.rows[0].user_id]);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to reset password.' });
+  }
+});
+
+// Every deployment route below now requires a logged-in user
+app.use('/api/deployments', requireAuth);
 
 const NAME_REGEX = /^[a-z0-9-]+$/;
 const REPO_REGEX = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/;
 const VALID_STATUSES = ['pending', 'deploying', 'running', 'stopped', 'failed'];
+
 
 // Helper: add a log line for a deployment
 async function addLog(deploymentId, message, level = 'info') {
@@ -35,6 +194,7 @@ app.get('/api/health', async (req, res) => {
 // CREATE a deployment record
 // CREATE a deployment record
 // CREATE a deployment record
+// CREATE a deployment record
 app.post('/api/deployments', async (req, res) => {
   const { name, app_image, environment = 'dev', repo_url } = req.body;
 
@@ -53,7 +213,8 @@ app.post('/api/deployments', async (req, res) => {
   }
 
   const img = (app_image || '').trim();
-  if (!image || image.length > 200 || image.includes('://') || !IMAGE_REGEX.test(image)) {    return res.status(400).json({ error: 'Invalid image name, e.g. nginx:alpine' });
+  if (img && (img.length > 200 || img.includes('://') || !/^[a-z0-9][a-z0-9._\/:@-]*$/i.test(img))) {
+    return res.status(400).json({ error: 'Invalid image name, e.g. nginx:alpine' });
   }
 
   // for repo deployments the real image tag is created at build time
@@ -77,8 +238,6 @@ app.post('/api/deployments', async (req, res) => {
     res.status(500).json({ error: 'Failed to create deployment.' });
   }
 });
-
-
 
 // READ all deployments
 app.get('/api/deployments', async (req, res) => {
@@ -346,6 +505,11 @@ app.post('/api/deployments/:id/rebuild', async (req, res) => {
 process.on('uncaughtException', (err) => console.error('Uncaught exception:', err.message));
 process.on('unhandledRejection', (err) => console.error('Unhandled rejection:', err && err.message));
 
+// Any unexpected error now returns JSON instead of an HTML page
+app.use((err, req, res, next) => {
+  console.error('Route error:', err);
+  res.status(500).json({ error: 'Server error: ' + err.message });
+});
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`🚀 API running on http://localhost:${PORT}`));

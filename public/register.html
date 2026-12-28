@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create account - Deployment Portal</title>
+  <link rel="stylesheet" href="auth.css" />
+</head>
+<body>
+  <header class="topbar" id="top"></header>
+  <main class="wrap">
+    <section class="hero" id="hero"></section>
+    <section class="card">
+      <div class="card-head">
+        <div class="big" data-ico="rocket"></div>
+        <h2>Create your account</h2>
+        <p>Get started with the Deployment Portal</p>
+      </div>
+      <div id="alert" class="alert" role="alert"></div>
+      <form id="register-form" novalidate>
+        <div class="field" data-icon="user"><input id="full_name" type="text" placeholder="Full name" autocomplete="name" /></div>
+        <div class="field" data-icon="mail"><input id="email" type="email" placeholder="Email address" autocomplete="email" /></div>
+        <div class="field" data-icon="lock"><input id="password" type="password" placeholder="Password (min 8 characters)" autocomplete="new-password" /></div>
+        <div class="field" data-icon="lock"><input id="confirm_password" type="password" placeholder="Confirm password" autocomplete="new-password" /></div>
+        <button class="btn" type="submit"><span class="spinner"></span>Create Account</button>
+      </form>
+      <p class="back">Already have a deployment account? <a href="login.html">Sign in</a></p>
+    </section>
+  </main>
+  <script src="auth.js"></script>
+</body>
+</html>

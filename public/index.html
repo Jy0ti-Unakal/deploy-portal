@@ -3,61 +3,105 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deployment Portal</title>
+  <title>Dashboard - Deployment Portal</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header> 
-    <tr><th>ID</th><th>Name</th><th>Image</th><th>Status</th><th>Ports</th><th>Created</th><th>Actions</th></tr>
-
-    <h1>🚀 Self-Service Deployment Portal</h1>
-    <span id="api-status" class="badge">checking...</span>
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg></div>
+      <div><b>Self-Service Deployment Portal</b><small>Container orchestration, automated builds &amp; live logs</small></div>
+    </div>
+    <div class="top-right">
+      <span id="api-status" class="pill">checking...</span>
+      <div class="user"><span id="avatar" class="avatar">?</span><span id="user-name"></span></div>
+      <button id="logout-btn" class="btn">Logout</button>
+    </div>
   </header>
 
   <main>
     <section class="card">
-      <h2>New Deployment</h2>
-      <form id="deploy-form">
-        <input id="name-input" type="text" placeholder="app-name (lowercase, hyphens)" required />
-        <input id="image-input" type="text" placeholder="image (default: nginx:alpine)" />
-        <input id="repo-input" type="text" placeholder="GitHub repo URL (optional, builds from Dockerfile)" />
-        <select id="env-input">
-  <option value="dev">dev</option>
-  <option value="staging">staging</option>
-  <option value="production">production</option>
-      </select>
-        <button type="submit" id="deploy-btn">Create</button>
+      <div class="card-head">
+        <div><h2>New Deployment</h2><p id="mode-hint">Build directly from a GitHub repository Dockerfile.</p></div>
+        <div class="seg" id="mode-seg">
+          <button type="button" data-mode="repo" class="on">Build from GitHub Repo</button>
+          <button type="button" data-mode="image">Deploy Docker Image</button>
+        </div>
+      </div>
+      <form id="deploy-form" class="form">
+        <label>Application Name *
+          <input id="name-input" placeholder="e.g. demo-app" required />
+          <small>Lowercase letters, numbers, and hyphens only</small>
+        </label>
+        <label><span id="src-label">GitHub Repository URL *</span>
+          <input id="src-input" placeholder="https://github.com/user/repo" />
+          <small id="src-hint">Clones the repo and builds an image from its Dockerfile</small>
+        </label>
+        <div>
+          <span class="lbl">Target Environment</span>
+          <div class="seg full" id="env-seg">
+            <button type="button" data-env="dev" class="on">dev</button>
+            <button type="button" data-env="staging">staging</button>
+            <button type="button" data-env="production">production</button>
+          </div>
+          <small id="env-hint">Standard development sandbox</small>
+        </div>
+        <div class="form-foot">
+          <span class="muted">Auto-provisions a paired <code>postgres:16-alpine</code> and an isolated network</span>
+          <button class="btn primary" id="deploy-btn" type="submit">Create &amp; Deploy</button>
+        </div>
+        <p id="form-error" class="error"></p>
       </form>
-      <p id="form-error" class="error"></p>
     </section>
 
     <section class="card">
-      <h2>Deployments</h2>
-      <p id="loading">Loading...</p>
-      <table id="deployments-table" hidden>
-        <thead>
-          <tr><th>ID</th><th>Name</th><th>Env</th><th>Image</th><th>Status</th><th>Created</th><th>Actions</th></tr>
-        </thead>
-        <tbody id="deployments-body"></tbody>
-      </table>
-      <p id="empty" hidden>No deployments yet. Create one above.</p>
+      <div class="card-head">
+        <h2>Active Deployments <span class="count" id="cnt">0</span></h2>
+        <div class="tools">
+          <input id="search" class="search" placeholder="Search service, image, port..." />
+          <div class="seg" id="filters">
+            <button type="button" data-f="all" class="on">All</button>
+            <button type="button" data-f="dev">Dev</button>
+            <button type="button" data-f="staging">Staging</button>
+            <button type="button" data-f="production">Production</button>
+          </div>
+        </div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>ID</th><th>Service</th><th>Env</th><th>Image / Source</th><th>Status</th><th>Ports</th><th>Created</th><th class="r">Actions</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="empty">Loading...</p>
     </section>
 
-        <section class="card">
-      <h2>Logs <span id="log-title"></span></h2>
-      <pre id="log-box">Select a deployment and click "Logs".</pre>
-    </section>
-
-    <section class="card">
-      <h2>Version History <span id="ver-title"></span></h2>
-      <p id="ver-empty">Select a deployment and click "Logs" to see its versions.</p>
-      <table id="ver-table" hidden>
-        <thead><tr><th>Version</th><th>Image</th><th>Status</th><th>Started</th><th>Finished</th><th>Action</th></tr></thead>
-        <tbody id="ver-body"></tbody>
-      </table>
-    </section>
+    <div class="two">
+      <section class="card">
+        <div class="card-head">
+          <h2>Logs <span class="sub" id="log-name"></span></h2>
+          <div class="tools">
+            <button class="btn sm" id="auto-btn" type="button">Auto-scroll: On</button>
+            <button class="btn sm" id="copy-btn" type="button">Copy</button>
+          </div>
+        </div>
+        <div id="log-box" class="console">Select a deployment and click Logs.</div>
+      </section>
+      <section class="card">
+        <div class="card-head">
+          <div><h2>Version History</h2><p id="ver-sub">Select a deployment</p></div>
+          <span class="count" id="ver-count"></span>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Version</th><th>Image</th><th>Status</th><th>Timing</th><th class="r">Action</th></tr></thead>
+            <tbody id="ver-body"></tbody>
+          </table>
+        </div>
+        <p id="ver-empty" class="empty">No versions to show.</p>
+      </section>
+    </div>
   </main>
-
   <script src="app.js"></script>
 </body>
 </html>

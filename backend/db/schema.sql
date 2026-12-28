@@ -1,16 +1,16 @@
--- Drop in reverse order (child first) so this file can be re-run safely
+-- Fresh install only. This DROPs tables, so never run it on a database you want to keep.
+DROP TABLE IF EXISTS password_resets;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS deployment_versions;
 DROP TABLE IF EXISTS deployment_logs;
 DROP TABLE IF EXISTS deployments;
 
 CREATE TABLE deployments (
     id                SERIAL PRIMARY KEY,
-    name              VARCHAR(50)  NOT NULL UNIQUE
-                      CHECK (name ~ '^[a-z0-9-]+$'),
+    name              VARCHAR(50)  NOT NULL UNIQUE CHECK (name ~ '^[a-z0-9-]+$'),
     app_image         VARCHAR(200) NOT NULL DEFAULT 'nginx:alpine',
-    app_port          INTEGER UNIQUE
-                      CHECK (app_port BETWEEN 1024 AND 65535),
-    db_port           INTEGER UNIQUE
-                      CHECK (db_port BETWEEN 1024 AND 65535),
+    app_port          INTEGER UNIQUE CHECK (app_port BETWEEN 1024 AND 65535),
+    db_port           INTEGER UNIQUE CHECK (db_port BETWEEN 1024 AND 65535),
     status            VARCHAR(20)  NOT NULL DEFAULT 'pending'
                       CHECK (status IN ('pending','deploying','running','stopped','failed')),
     app_container_id  VARCHAR(100),
@@ -18,26 +18,19 @@ CREATE TABLE deployments (
     db_password       VARCHAR(64),
     environment       VARCHAR(20)  NOT NULL DEFAULT 'dev'
                       CHECK (environment IN ('dev','staging','production')),
-                      repo_url VARCHAR(300),
+    repo_url          VARCHAR(300),
     created_at        TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at        TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE deployment_logs (
     id             SERIAL PRIMARY KEY,
-    deployment_id  INTEGER NOT NULL
-                   REFERENCES deployments(id) ON DELETE CASCADE,
-    level          VARCHAR(10) NOT NULL DEFAULT 'info'
-                   CHECK (level IN ('info','warn','error')),
+    deployment_id  INTEGER NOT NULL REFERENCES deployments(id) ON DELETE CASCADE,
+    level          VARCHAR(10) NOT NULL DEFAULT 'info' CHECK (level IN ('info','warn','error')),
     message        TEXT NOT NULL,
     created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
-
-
--- Speeds up "get all logs for deployment X"
 CREATE INDEX idx_logs_deployment ON deployment_logs(deployment_id);
-
 
 CREATE TABLE deployment_versions (
     id             SERIAL PRIMARY KEY,
@@ -51,3 +44,20 @@ CREATE TABLE deployment_versions (
     UNIQUE (deployment_id, version)
 );
 CREATE INDEX idx_versions_deployment ON deployment_versions(deployment_id);
+
+CREATE TABLE users (
+    id             SERIAL PRIMARY KEY,
+    email          VARCHAR(254) NOT NULL UNIQUE,
+    password_hash  VARCHAR(100) NOT NULL,
+    full_name      VARCHAR(100),
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE password_resets (
+    id          SERIAL PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash  VARCHAR(64) NOT NULL UNIQUE,
+    expires_at  TIMESTAMPTZ NOT NULL,
+    used_at     TIMESTAMPTZ,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
