@@ -1,22 +1,20 @@
 # Self-Service Deployment Portal
 
-A web dashboard where one click deploys an application with its own isolated PostgreSQL
-database. Paste a GitHub repository (or a Docker image name), choose an environment, and the
-portal builds, provisions, health-checks and records the release. Failed updates roll back
-automatically.
+A web dashboard where a signed-in user can deploy an application from a public GitHub
+repository with its own isolated PostgreSQL database. The portal builds, provisions,
+health-checks and records each release. Failed redeployments roll back automatically.
 
 ## Features
 
 - **Sign-in required**: register, login, logout, forgot and reset password
-- **Build from GitHub**: clone a public repo, build a versioned image (`name:vN`) from its Dockerfile
-- **Or deploy a Docker image** from Docker Hub
+- **Build from GitHub**: clone a public repo and build a versioned image (`name:vN`) from its Dockerfile, or generate one for supported npm-based Node.js projects
+- **GitHub-only creation flow**: new deployments are created from a public repository
 - **Isolation**: every deployment gets its own network, PostgreSQL container and generated password
-- **Environments**: dev, staging and production
 - **Health checks**: a deployment becomes `running` only after the app answers over HTTP
-- **Version history**: every deploy, update, rebuild and rollback is recorded
+- **Version history**: every deploy, redeploy and rollback is recorded
 - **Rollback**: automatic when an update fails its health check, or one click from the history
 - **Live logs and status**: refreshed every 2 seconds
-- **Failure handling**: failed deploys remove their containers and free their ports
+- **Failure handling**: unhealthy candidates are quarantined while the previous active release stays in service
 
 ## Architecture
 
@@ -32,18 +30,18 @@ automatically.
  Docker Engine
    +- <name>-net   private network
    +- <name>-db    postgres:16-alpine
-   +- <name>-app   built image (or chosen image)
+   +- <name>-app   active built image
+   +- <name>-cand-vN isolated candidate during release checks
 ```
 
 ## Deploy flow
 
 ```
-Create & Deploy -> validate input -> status deploying (HTTP 202, runs in background)
- -> [clone repo -> check Dockerfile -> docker build name:vN]
- -> pick free ports -> create private network -> start DB -> start app
- -> health check -> running + version recorded as success
- Any failure -> cleanup, version recorded as failed
- Update or Rebuild failure -> automatic rollback to the last successful version
+Create & Deploy -> validate GitHub URL -> status deploying (HTTP 202, runs in background)
+ -> [clone repo -> use its Dockerfile or generate one for a supported Node.js project -> docker build name:vN]
+ -> create/reuse private network and DB -> start isolated candidate on a temporary localhost port
+ -> health check -> promote candidate to app port + record healthy version
+ Candidate failure -> stop and quarantine candidate; keep the previous active release
 ```
 
 ## Requirements
@@ -79,17 +77,31 @@ Create & Deploy -> validate input -> status deploying (HTTP 202, runs in backgro
    ```
 5. Open http://localhost:3000, create an account, and sign in.
 
-Optional: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `MAIL_FROM`, and run
-`npm install nodemailer`, to send real password-reset emails. Without SMTP, the reset link is
-printed in the server terminal (development only).
+Optional: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `MAIL_FROM` to deliver
+password-reset links, password-change security notices, and email-change verification links.
+Without SMTP, links and notices are printed in the server terminal only when not running in
+production; production responses report that delivery was unavailable without exposing reset
+tokens.
+
+## Release safety
+
+Deployments build or pull the requested image, start an isolated candidate on a temporary
+loopback port, and require an HTTP health check before replacing the active app container.
+Failed candidates are stopped and quarantined, with the most recent three retained for inspection.
+Redeploys and rollbacks keep the previous active release until promotion passes its health check.
 
 ## What your app needs to be deployable
 
-- A public GitHub repository, or a Docker Hub image name
-- A file named exactly `Dockerfile` in the repository root
-- An `EXPOSE <port>` line in that Dockerfile (the portal reads it)
+- A public GitHub repository
+- Either a `Dockerfile` in the repository root, or an npm-based Node.js project the portal can detect
+- For generated Node Dockerfiles: a `package.json` with an `npm start` script, or a detectable `main`/`server.js`/`app.js`/`index.js` entrypoint
+- Generated Node images use Node 20, set `PORT=3000`, and expose port 3000
 - An HTTP server listening on `0.0.0.0`
 - The database address arrives in the `DATABASE_URL` environment variable
+
+The portal does not guess a build for unsupported projects. Add a root Dockerfile for other
+languages, package managers, or custom build/start commands. A repository Dockerfile always
+takes precedence over automatic Node.js Dockerfile generation.
 
 ## API
 
@@ -103,14 +115,14 @@ All `/api/deployments` routes require a signed-in session.
 | GET | /api/auth/me | current user |
 | POST | /api/auth/forgot | request a reset link |
 | POST | /api/auth/reset | set a new password |
-| POST | /api/deployments | create (name, image or repo_url, environment) |
+| POST | /api/deployments | create (name, repo_url) |
 | GET | /api/deployments | list all |
 | GET | /api/deployments/:id | one deployment |
 | GET | /api/deployments/:id/logs | logs |
 | GET | /api/deployments/:id/versions | version history |
 | POST | /api/deployments/:id/deploy | provision (202, async) |
-| POST | /api/deployments/:id/update | swap to a new image |
-| POST | /api/deployments/:id/rebuild | rebuild from the repo |
+| GET | /api/deployments/:id/summary | current release and latest failure |
+| POST | /api/deployments/:id/redeploy | rebuild from saved source |
 | POST | /api/deployments/:id/rollback | return to an earlier version |
 | POST | /api/deployments/:id/stop | stop containers |
 | POST | /api/deployments/:id/start | restart containers |
@@ -133,7 +145,7 @@ All `/api/deployments` routes require a signed-in session.
 
 - Runs on localhost only (hosting would need a server, HTTPS and a reverse proxy)
 - Generated database passwords are stored in plain text (demo only)
-- No login rate limiting and no email verification
+- No login rate limiting; registration email verification is not required
 - Public repositories only
 - Polling instead of WebSockets; deploys run in-process, with no job queue
 - The proposal mentioned Kubernetes and React; this version uses Docker and vanilla JavaScript

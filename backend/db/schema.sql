@@ -1,12 +1,23 @@
 -- Fresh install only. This DROPs tables, so never run it on a database you want to keep.
+-- (On your live database, use the migration files instead.)
+DROP TABLE IF EXISTS email_changes;
 DROP TABLE IF EXISTS password_resets;
-DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS deployment_versions;
 DROP TABLE IF EXISTS deployment_logs;
 DROP TABLE IF EXISTS deployments;
+DROP TABLE IF EXISTS users;
+
+CREATE TABLE users (
+    id             SERIAL PRIMARY KEY,
+    email          VARCHAR(254) NOT NULL UNIQUE,
+    password_hash  VARCHAR(100) NOT NULL,
+    full_name      VARCHAR(100),
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 
 CREATE TABLE deployments (
     id                SERIAL PRIMARY KEY,
+    user_id           INTEGER      NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
     name              VARCHAR(50)  NOT NULL UNIQUE CHECK (name ~ '^[a-z0-9-]+$'),
     app_image         VARCHAR(200) NOT NULL DEFAULT 'nginx:alpine',
     app_port          INTEGER UNIQUE CHECK (app_port BETWEEN 1024 AND 65535),
@@ -22,6 +33,7 @@ CREATE TABLE deployments (
     created_at        TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at        TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+CREATE INDEX idx_deployments_user ON deployments(user_id);
 
 CREATE TABLE deployment_logs (
     id             SERIAL PRIMARY KEY,
@@ -45,14 +57,6 @@ CREATE TABLE deployment_versions (
 );
 CREATE INDEX idx_versions_deployment ON deployment_versions(deployment_id);
 
-CREATE TABLE users (
-    id             SERIAL PRIMARY KEY,
-    email          VARCHAR(254) NOT NULL UNIQUE,
-    password_hash  VARCHAR(100) NOT NULL,
-    full_name      VARCHAR(100),
-    created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
 CREATE TABLE password_resets (
     id          SERIAL PRIMARY KEY,
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -61,3 +65,14 @@ CREATE TABLE password_resets (
     used_at     TIMESTAMPTZ,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE email_changes (
+    id          SERIAL PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    new_email   VARCHAR(254) NOT NULL,
+    token_hash  VARCHAR(64) NOT NULL UNIQUE,
+    expires_at  TIMESTAMPTZ NOT NULL,
+    used_at     TIMESTAMPTZ,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_email_changes_user ON email_changes(user_id);

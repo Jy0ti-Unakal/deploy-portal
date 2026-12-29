@@ -16,8 +16,8 @@
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   // ---- shared page shell (top bar and hero) ----
-  $('top').innerHTML = `${svg('cloud', 34)}<span>Self-Service Deployment Portal</span>`;
-  $('hero').innerHTML = `
+  if ($('top')) $('top').innerHTML = `${svg('cloud', 34)}<span>Self-Service Deployment Portal</span>`;
+  if ($('hero')) $('hero').innerHTML = `
     <h1>Self-Service<span>Deployment Portal</span></h1>
     <p>Deploy your applications with ease.</p>
     <div class="rule"></div>
@@ -118,7 +118,17 @@
   const login = $('login-form');
   if (login) {
     if (q.get('registered')) alertBox('ok', 'Account created. Sign in to continue.');
-    if (q.get('reset')) alertBox('ok', 'Password updated. Sign in with your new password.');
+    if (q.get('reset')) {
+      const notice = q.get('notice');
+      const detail = notice === 'email'
+        ? ' A security notice was emailed to your account address.'
+        : notice === 'terminal'
+          ? ' SMTP is not configured; the notice was printed in the server terminal.'
+          : notice === 'none' || notice === 'failed'
+            ? ' The password changed, but the security notice could not be emailed. Configure SMTP to enable email notices.'
+            : '';
+      alertBox('ok', 'Password updated. Sign in with your new password.' + detail);
+    }
     if (q.get('email')) $('email').value = q.get('email');
     fetch('/api/auth/me').then((r) => { if (r.ok) location.href = '/'; }).catch(() => {});
     wire(login,
@@ -182,8 +192,28 @@
       },
       async () => {
         const r = await post('/api/auth/reset', { token, password: $('password').value, confirm_password: $('confirm_password').value });
-        if (r.ok) return (location.href = 'login.html?reset=1');
+        if (r.ok) {
+          const query = new URLSearchParams({ reset: '1', notice: r.data.notification || 'failed' });
+          return (location.href = 'login.html?' + query.toString());
+        }
         alertBox('err', r.data.error || 'Reset failed.');
+      });
+  }
+
+  // ---- Confirm email change ----
+  const verify = $('verify-form');
+  if (verify) {
+    const token = q.get('token') || '';
+    if (!token) alertBox('err', 'This verification link is missing its token. Request a new one from Account settings.');
+    wire(verify,
+      () => !!token,
+      async () => {
+        const r = await post('/api/account/email/confirm', { token });
+        if (r.ok) {
+          verify.hidden = true;
+          return alertBox('ok', 'Email confirmed. Your account email is now ' + r.data.email + '.', { href: 'login.html', label: 'Go to sign in' });
+        }
+        alertBox('err', r.data.error || 'Verification failed.');
       });
   }
 })();

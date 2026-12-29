@@ -15,18 +15,15 @@
     <div class="top-right">
       <span id="api-status" class="pill">checking...</span>
       <div class="user"><span id="avatar" class="avatar">?</span><span id="user-name"></span></div>
+      <button id="settings-btn" class="btn" type="button">Account settings</button>
       <button id="logout-btn" class="btn">Logout</button>
     </div>
   </header>
 
   <main>
-    <section class="card">
+    <section class="card" id="logs-section">
       <div class="card-head">
-        <div><h2>New Deployment</h2><p id="mode-hint">Build directly from a GitHub repository Dockerfile.</p></div>
-        <div class="seg" id="mode-seg">
-          <button type="button" data-mode="repo" class="on">Build from GitHub Repo</button>
-          <button type="button" data-mode="image">Deploy Docker Image</button>
-        </div>
+        <div><h2>New Deployment</h2><p>Build and deploy directly from a public GitHub repository.</p></div>
       </div>
       <form id="deploy-form" class="form">
         <label>Application Name *
@@ -34,18 +31,9 @@
           <small>Lowercase letters, numbers, and hyphens only</small>
         </label>
         <label><span id="src-label">GitHub Repository URL *</span>
-          <input id="src-input" placeholder="https://github.com/user/repo" />
+          <input id="src-input" type="url" maxlength="300" placeholder="https://github.com/user/repo" required />
           <small id="src-hint">Clones the repo and builds an image from its Dockerfile</small>
         </label>
-        <div>
-          <span class="lbl">Target Environment</span>
-          <div class="seg full" id="env-seg">
-            <button type="button" data-env="dev" class="on">dev</button>
-            <button type="button" data-env="staging">staging</button>
-            <button type="button" data-env="production">production</button>
-          </div>
-          <small id="env-hint">Standard development sandbox</small>
-        </div>
         <div class="form-foot">
           <span class="muted">Auto-provisions a paired <code>postgres:16-alpine</code> and an isolated network</span>
           <button class="btn primary" id="deploy-btn" type="submit">Create &amp; Deploy</button>
@@ -59,17 +47,11 @@
         <h2>Active Deployments <span class="count" id="cnt">0</span></h2>
         <div class="tools">
           <input id="search" class="search" placeholder="Search service, image, port..." />
-          <div class="seg" id="filters">
-            <button type="button" data-f="all" class="on">All</button>
-            <button type="button" data-f="dev">Dev</button>
-            <button type="button" data-f="staging">Staging</button>
-            <button type="button" data-f="production">Production</button>
-          </div>
         </div>
       </div>
       <div class="scroll">
         <table>
-          <thead><tr><th>ID</th><th>Service</th><th>Env</th><th>Image / Source</th><th>Status</th><th>Ports</th><th>Created</th><th class="r">Actions</th></tr></thead>
+          <thead><tr><th>ID</th><th>Service</th><th>Image / Source</th><th>Status</th><th>Ports</th><th>Created</th><th class="r">Actions</th></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
@@ -102,6 +84,44 @@
       </section>
     </div>
   </main>
+  <div id="settings-modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-head">
+        <div><h2 id="settings-title">Account settings</h2><p class="muted">Signed in as <b id="cur-email"></b></p></div>
+        <button type="button" class="modal-x" id="settings-close" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="email-form" class="mform" novalidate>
+        <h3>Change email</h3>
+        <label>New email
+          <input id="new-email" type="email" autocomplete="email" maxlength="254" />
+          <small>We will send a verification link to this address.</small>
+        </label>
+        <label>Current password
+          <input id="email-pw" type="password" autocomplete="current-password" />
+        </label>
+        <p id="email-msg" class="msg"></p>
+        <button class="btn primary" id="email-btn" type="submit">Send verification link</button>
+      </form>
+
+      <form id="pw-form" class="mform" novalidate>
+        <h3>Change password</h3>
+        <label>Current password
+          <input id="pw-current" type="password" autocomplete="current-password" />
+        </label>
+        <label>New password
+          <input id="pw-new" type="password" autocomplete="new-password" maxlength="72" />
+          <small>8 to 72 characters</small>
+        </label>
+        <label>Confirm new password
+          <input id="pw-confirm" type="password" autocomplete="new-password" maxlength="72" />
+        </label>
+        <p id="pw-msg" class="msg"></p>
+        <button class="btn primary" id="pw-btn" type="submit">Update password</button>
+      </form>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>
