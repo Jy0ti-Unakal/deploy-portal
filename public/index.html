@@ -3,125 +3,168 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard - Deployment Portal</title>
+  <meta name="theme-color" content="#0B1A3A" />
+  <title>Deployments - Deployment Portal</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="top">
-    <div class="brand">
-      <div class="logo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg></div>
-      <div><b>Self-Service Deployment Portal</b><small>Container orchestration, automated builds &amp; live logs</small></div>
-    </div>
+    <a class="brand" href="/" aria-label="Deployment Portal home">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
+          <path d="M5 14.5A4.5 4.5 0 0 0 6 23h12a4 4 0 0 0 .7-7.9A7 7 0 0 0 5 14.5Z" transform="translate(0 -2)" />
+        </svg>
+      </span>
+      <span class="brand-copy"><b>Deployment Portal</b><small>Build, ship, and manage your applications</small></span>
+    </a>
     <div class="top-right">
-      <span id="api-status" class="pill">checking...</span>
-      <div class="user"><span id="avatar" class="avatar">?</span><span id="user-name"></span></div>
-      <button id="settings-btn" class="btn" type="button">Account settings</button>
-      <button id="logout-btn" class="btn">Logout</button>
+      <button id="theme-toggle" class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false"></button>
+      <span id="api-status" class="api-status" role="status" title="Checking API connection">
+        <i aria-hidden="true"></i><span>Checking API</span>
+      </span>
+      <div class="avatar-menu">
+        <button id="avatar-menu-toggle" class="user-menu" type="button" aria-label="Account menu" aria-expanded="false" aria-haspopup="true" aria-controls="avatar-menu-panel">
+          <span id="avatar" class="avatar" aria-hidden="true">?</span>
+          <span class="user-menu-copy"><b id="user-name">Account</b><small id="user-email"></small></span>
+          <svg class="chevron" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+        </button>
+        <div id="avatar-menu-panel" class="avatar-menu-panel" role="menu" hidden>
+          <button id="settings-btn" type="button" role="menuitem">
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17"><path d="M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Zm0 3a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2Zm0 9.5a5 5 0 0 1-3.8-1.8c.1-1.3 2.5-2 3.8-2s3.7.7 3.8 2a5 5 0 0 1-3.8 1.8Z" fill="currentColor" /></svg>
+            Account settings
+          </button>
+          <button id="logout-btn" type="button" role="menuitem">
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17"><path d="M8 3H4.5A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17H8m4-3 4-4-4-4m4 4H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            Sign out
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section class="card" id="logs-section">
-      <div class="card-head">
-        <div><h2>New Deployment</h2><p>Build and deploy directly from a public GitHub repository.</p></div>
+  <main class="main-shell">
+    <section class="page-heading" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">WORKSPACE</p>
+        <h1 id="page-title">Deployments</h1>
+        <p id="deployments-summary" class="page-subtitle">Your applications, all in one place.</p>
       </div>
-      <form id="deploy-form" class="form">
-        <label>Application Name *
-          <input id="name-input" placeholder="e.g. demo-app" required />
-          <small>Lowercase letters, numbers, and hyphens only</small>
+      <div class="heading-actions">
+        <label class="search-wrap">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17"><circle cx="8.8" cy="8.8" r="5.8" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="m13.2 13.2 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+          <input id="search" class="search" type="search" placeholder="Search deployments" aria-label="Search deployments" />
         </label>
-        <label><span id="src-label">GitHub Repository URL *</span>
-          <input id="src-input" type="url" maxlength="300" placeholder="https://github.com/user/repo" required />
-          <small id="src-hint">Clones the repo and builds an image from its Dockerfile</small>
-        </label>
-        <div class="form-foot">
-          <span class="muted">Auto-provisions a paired <code>postgres:16-alpine</code> and an isolated network</span>
-          <button class="btn primary" id="deploy-btn" type="submit">Create &amp; Deploy</button>
-        </div>
-        <p id="form-error" class="error"></p>
-      </form>
+        <button id="new-deploy-btn" class="btn primary" type="button">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+          New deployment
+        </button>
+      </div>
     </section>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Active Deployments <span class="count" id="cnt">0</span></h2>
-        <div class="tools">
-          <input id="search" class="search" placeholder="Search service, image, port..." />
+    <section class="deployment-section" aria-label="Your deployments">
+      <div class="section-bar">
+        <div class="section-title">
+          <h2>All deployments</h2>
+          <span class="count" id="cnt">0</span>
         </div>
+        <span class="section-note">Updated automatically</span>
       </div>
-      <div class="scroll">
-        <table>
-          <thead><tr><th>ID</th><th>Service</th><th>Image / Source</th><th>Status</th><th>Ports</th><th>Created</th><th class="r">Actions</th></tr></thead>
-          <tbody id="tbody"></tbody>
-        </table>
+      <div id="skeleton-grid" class="deployment-grid" aria-hidden="true">
+        <div class="deployment-skeleton"></div>
+        <div class="deployment-skeleton"></div>
+        <div class="deployment-skeleton"></div>
       </div>
-      <p id="empty" class="empty">Loading...</p>
+      <div id="deployment-list" class="deployment-grid"></div>
+      <div id="empty" class="empty-state" hidden>
+        <span class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 34a7 7 0 0 1 1.5-13.8A13 13 0 0 1 35 17a8.5 8.5 0 0 1 2 16.8" />
+            <path d="M24 39V24m0 0-5 5m5-5 5 5" />
+          </svg>
+        </span>
+        <h3 id="empty-title">No deployments yet</h3>
+        <p id="empty-message">Create your first deployment from a public GitHub repository.</p>
+        <button id="empty-create-btn" class="btn primary" type="button">Create your first deployment</button>
+      </div>
     </section>
 
-    <div class="two">
-      <section class="card">
-        <div class="card-head">
-          <h2>Logs <span class="sub" id="log-name"></span></h2>
-          <div class="tools">
-            <button class="btn sm" id="auto-btn" type="button">Auto-scroll: On</button>
-            <button class="btn sm" id="copy-btn" type="button">Copy</button>
-          </div>
-        </div>
-        <div id="log-box" class="console">Select a deployment and click Logs.</div>
-      </section>
-      <section class="card">
-        <div class="card-head">
-          <div><h2>Version History</h2><p id="ver-sub">Select a deployment</p></div>
-          <span class="count" id="ver-count"></span>
-        </div>
-        <div class="scroll">
-          <table>
-            <thead><tr><th>Version</th><th>Image</th><th>Status</th><th>Timing</th><th class="r">Action</th></tr></thead>
-            <tbody id="ver-body"></tbody>
-          </table>
-        </div>
-        <p id="ver-empty" class="empty">No versions to show.</p>
-      </section>
-    </div>
   </main>
-  <div id="settings-modal" class="modal" hidden>
-    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <div class="modal-head">
-        <div><h2 id="settings-title">Account settings</h2><p class="muted">Signed in as <b id="cur-email"></b></p></div>
-        <button type="button" class="modal-x" id="settings-close" aria-label="Close">&times;</button>
+
+  <dialog id="deploy-modal" class="dialog-shell" aria-labelledby="deploy-title">
+    <form id="deploy-form" class="dialog-card" novalidate>
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">NEW PROJECT</p>
+          <h2 id="deploy-title">Create a deployment</h2>
+          <p>Connect a public GitHub repository to get started.</p>
+        </div>
+        <button id="deploy-close" class="icon-button" type="button" aria-label="Close create deployment dialog">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="19" height="19"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <label class="field-label" for="name-input">Deployment name</label>
+      <input id="name-input" class="field-input" type="text" placeholder="e.g. demo-app" maxlength="50" autocomplete="off" required aria-describedby="name-hint name-error" />
+      <small id="name-hint" class="field-hint">Use lowercase letters, numbers, and hyphens (up to 50 characters).</small>
+      <small id="name-error" class="field-error" aria-live="polite"></small>
+
+      <label class="field-label field-label-gap" for="src-input">GitHub repository URL</label>
+      <input id="src-input" class="field-input" type="url" maxlength="300" placeholder="https://github.com/owner/repository" autocomplete="url" required aria-describedby="src-hint" />
+      <small id="src-hint" class="field-hint">Use a public repository URL. The portal builds from its Dockerfile or supported Node.js project structure.</small>
+
+      <div class="provision-note">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 2.5 17 6.3v7.4L10 17.5 3 13.7V6.3l7-3.8Zm0 0v7.7m7-3.9-7 3.9-7-3.9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /></svg>
+        <span>A database and private network are provisioned with your deployment.</span>
+      </div>
+      <p id="form-error" class="form-error" role="alert"></p>
+      <div class="dialog-footer">
+        <button id="deploy-cancel" class="btn secondary" type="button">Cancel</button>
+        <button class="btn primary" id="deploy-btn" type="submit">
+          <span class="button-label">Create &amp; deploy</span>
+          <span class="spinner" aria-hidden="true" hidden></span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="settings-modal" class="settings-overlay" hidden>
+    <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
+      <div class="settings-heading">
+        <div><p class="eyebrow">PROFILE</p><h2 id="settings-title">Account settings</h2><p class="muted">Signed in as <b id="cur-email"></b></p></div>
+        <button type="button" class="icon-button" id="settings-close" aria-label="Close account settings">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="19" height="19"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+        </button>
       </div>
 
-      <form id="email-form" class="mform" novalidate>
+      <form id="email-form" class="settings-form" novalidate>
         <h3>Change email</h3>
-        <label>New email
-          <input id="new-email" type="email" autocomplete="email" maxlength="254" />
-          <small>We will send a verification link to this address.</small>
-        </label>
-        <label>Current password
-          <input id="email-pw" type="password" autocomplete="current-password" />
-        </label>
-        <p id="email-msg" class="msg"></p>
+        <label class="field-label" for="new-email">New email</label>
+        <input id="new-email" class="field-input" type="email" autocomplete="email" maxlength="254" />
+        <small class="field-hint">We will send a verification link to this address.</small>
+        <label class="field-label field-label-gap" for="email-pw">Current password</label>
+        <input id="email-pw" class="field-input" type="password" autocomplete="current-password" />
+        <p id="email-msg" class="msg" aria-live="polite"></p>
         <button class="btn primary" id="email-btn" type="submit">Send verification link</button>
       </form>
 
-      <form id="pw-form" class="mform" novalidate>
+      <form id="pw-form" class="settings-form" novalidate>
         <h3>Change password</h3>
-        <label>Current password
-          <input id="pw-current" type="password" autocomplete="current-password" />
-        </label>
-        <label>New password
-          <input id="pw-new" type="password" autocomplete="new-password" maxlength="72" />
-          <small>8 to 72 characters</small>
-        </label>
-        <label>Confirm new password
-          <input id="pw-confirm" type="password" autocomplete="new-password" maxlength="72" />
-        </label>
-        <p id="pw-msg" class="msg"></p>
+        <label class="field-label" for="pw-current">Current password</label>
+        <input id="pw-current" class="field-input" type="password" autocomplete="current-password" />
+        <label class="field-label field-label-gap" for="pw-new">New password</label>
+        <input id="pw-new" class="field-input" type="password" autocomplete="new-password" maxlength="72" />
+        <small class="field-hint">8 to 72 characters.</small>
+        <label class="field-label field-label-gap" for="pw-confirm">Confirm new password</label>
+        <input id="pw-confirm" class="field-input" type="password" autocomplete="new-password" maxlength="72" />
+        <p id="pw-msg" class="msg" aria-live="polite"></p>
         <button class="btn primary" id="pw-btn" type="submit">Update password</button>
       </form>
     </div>
   </div>
 
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="false"></div>
   <script src="app.js"></script>
 </body>
 </html>

@@ -3,25 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1a3a" />
   <title>Forgot password - Deployment Portal</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="auth.css" />
 </head>
 <body>
-  <header class="topbar" id="top"></header>
-  <main class="wrap">
-    <section class="hero" id="hero"></section>
-    <section class="card">
-      <div class="card-head">
-        <div class="big" data-ico="mail"></div>
-        <h2>Forgot password?</h2>
-        <p>Enter your account email and we will send you a reset link</p>
+  <main class="auth-shell">
+    <aside class="hero" id="hero"></aside>
+    <section class="auth-main">
+      <a class="topbar mobile-brand" id="top" href="signin.html"></a>
+      <div class="auth-card">
+        <div class="card-head">
+          <span class="big" data-ico="mail" aria-hidden="true"></span>
+          <p class="eyebrow">ACCOUNT RECOVERY</p>
+          <h1>Forgot password?</h1>
+          <p>Enter your account email to request a reset link.</p>
+        </div>
+        <div id="alert" class="alert" role="alert" aria-live="polite"></div>
+        <form id="forgot-form" novalidate>
+          <label class="field-label" for="email">Email address</label>
+          <div class="field" data-icon="mail">
+            <input id="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required />
+          </div>
+          <button class="btn" type="submit">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Send reset link</span>
+          </button>
+        </form>
+        <p class="switch-link"><a href="signin.html">Back to sign in</a></p>
       </div>
-      <div id="alert" class="alert" role="alert"></div>
-      <form id="forgot-form" novalidate>
-        <div class="field" data-icon="mail"><input id="email" type="email" placeholder="Email address" autocomplete="email" /></div>
-        <button class="btn" type="submit"><span class="spinner"></span>Send reset link</button>
-      </form>
-      <p class="back"><a href="login.html">&larr; Back to sign in</a></p>
     </section>
   </main>
   <script src="auth.js"></script>

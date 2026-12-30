@@ -3,34 +3,74 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1a3a" />
   <title>Sign in - Deployment Portal</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="auth.css" />
 </head>
 <body>
-  <header class="topbar" id="top"></header>
-  <main class="wrap">
-    <section class="hero" id="hero"></section>
-    <section class="card">
-      <div class="card-head">
-        <div class="big" data-ico="user"></div>
-        <h2>Welcome Back!</h2>
-        <p>Sign in to your deployment account</p>
-      </div>
-      <div id="alert" class="alert" role="alert"></div>
-      <form id="login-form" novalidate>
-        <div class="field" data-icon="mail"><input id="email" type="email" placeholder="Email address" autocomplete="email" /></div>
-        <div class="field" data-icon="lock"><input id="password" type="password" placeholder="Password (min 8 characters)" autocomplete="current-password" /></div>
-        <div class="row">
-          <label><input type="checkbox" id="remember" /> Remember me</label>
-          <a href="forgot.html">Forgot password?</a>
+  <main class="auth-shell">
+    <aside class="hero" id="hero"></aside>
+    <section class="auth-main">
+      <a class="topbar mobile-brand" id="top" href="login.html#signin"></a>
+      <div class="auth-card auth-switcher" id="auth-switcher">
+        <div class="card-head">
+          <span class="big" id="auth-icon" data-ico="lock" aria-hidden="true"></span>
+          <p class="eyebrow" id="auth-eyebrow">WELCOME BACK</p>
+          <h1 id="auth-title">Sign in</h1>
+          <p id="auth-subtitle">Continue to your deployment account.</p>
         </div>
-        <button class="btn" type="submit"><span class="spinner"></span><span data-ico="login"></span> Sign In</button>
-      </form>
-      <div class="divider">OR</div>
-      <a class="create" href="register.html">
-        <span class="rk" data-ico="rocket"></span>
-        <span><small>New to the Deployment Portal?</small><strong>Create an account &rarr;</strong></span>
-      </a>
+        <div class="auth-tabs" role="tablist" aria-label="Account access">
+          <button id="auth-tab-signin" class="auth-tab" type="button" role="tab" data-auth-mode="signin" aria-controls="signin-form" aria-selected="true">Sign in</button>
+          <button id="auth-tab-signup" class="auth-tab" type="button" role="tab" data-auth-mode="signup" aria-controls="signup-form" aria-selected="false">Create account</button>
+        </div>
+        <div id="alert" class="alert" role="alert" aria-live="polite"></div>
+        <form id="signin-form" data-auth-form="signin" novalidate>
+          <label class="field-label" for="signin-email">Email address</label>
+          <div class="field" data-icon="mail">
+            <input id="signin-email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required />
+          </div>
+          <label class="field-label" for="signin-password">Password</label>
+          <div class="field" data-icon="lock">
+            <input id="signin-password" type="password" placeholder="Your password" autocomplete="current-password" required />
+          </div>
+          <div class="form-options">
+            <label class="remember-label"><input type="checkbox" id="remember" /> Remember me</label>
+            <a href="forgot.html">Forgot password?</a>
+          </div>
+          <button class="btn" type="submit">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Sign in</span>
+          </button>
+          <p class="switch-link">New to the Deployment Portal? <a href="#signup" data-auth-link="signup">Create an account</a></p>
+        </form>
+        <form id="signup-form" data-auth-form="signup" novalidate hidden>
+          <label class="field-label" for="signup-name">Full name</label>
+          <div class="field" data-icon="user">
+            <input id="signup-name" type="text" placeholder="Your full name" autocomplete="name" maxlength="100" required />
+          </div>
+          <label class="field-label" for="signup-email">Email address</label>
+          <div class="field" data-icon="mail">
+            <input id="signup-email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required />
+          </div>
+          <label class="field-label" for="signup-password">Password</label>
+          <div class="field" data-icon="lock">
+            <input id="signup-password" type="password" placeholder="At least 8 characters" autocomplete="new-password" required />
+          </div>
+          <p id="password-strength" class="strength-hint">Use at least 8 characters; a longer passphrase is stronger.</p>
+          <label class="field-label" for="signup-confirm">Confirm password</label>
+          <div class="field" data-icon="lock">
+            <input id="signup-confirm" type="password" placeholder="Enter your password again" autocomplete="new-password" required />
+          </div>
+          <button class="btn" type="submit">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Create account</span>
+          </button>
+          <p class="switch-link">Already have an account? <a href="#signin" data-auth-link="signin">Sign in</a></p>
+        </form>
+        <p class="legal-note">Your account is separate from your GitHub account.</p>
+      </div>
     </section>
   </main>
   <script src="auth.js"></script>

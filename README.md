@@ -150,6 +150,21 @@ All `/api/deployments` routes require a signed-in session.
 - Polling instead of WebSockets; deploys run in-process, with no job queue
 - The proposal mentioned Kubernetes and React; this version uses Docker and vanilla JavaScript
 
+## Screenshots and UI notes
+
+Screenshots are not checked into the repository because dashboard content can include
+account-specific deployment names, URLs, and logs. For a presentation, capture the combined
+sign-in/create-account page, deployments dashboard, and dedicated deployment details page
+after replacing private account or repository details with safe demo data.
+
+- The interface uses an original cloud/release mark, system fonts, inline SVG icons, and a
+  responsive light theme with an optional dark theme.
+- The selected theme is stored locally in the browser as a display preference; it does not
+  contain account or deployment credentials.
+- Sign in and account creation share one welcome page; the deployments dashboard stays focused
+  on the project list and creation flow.
+- Each deployment opens a dedicated details page with Overview, Deploys, and Logs sections.
+
 ## Future work
 
 WebSockets for live logs, a job queue, encrypted secrets, private repo support, resource limits

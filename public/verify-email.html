@@ -3,24 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1a3a" />
   <title>Confirm new email - Deployment Portal</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="auth.css" />
 </head>
 <body>
-  <header class="topbar" id="top"></header>
-  <main class="wrap">
-    <section class="hero" id="hero"></section>
-    <section class="card">
-      <div class="card-head">
-        <div class="big" data-ico="mail"></div>
-        <h2>Confirm your new email</h2>
-        <p>Click the button to finish changing your account email</p>
+  <main class="auth-shell">
+    <aside class="hero" id="hero"></aside>
+    <section class="auth-main">
+      <a class="topbar mobile-brand" id="top" href="signin.html"></a>
+      <div class="auth-card">
+        <div class="card-head">
+          <span class="big" data-ico="mail" aria-hidden="true"></span>
+          <p class="eyebrow">ACCOUNT SETTINGS</p>
+          <h1>Confirm your new email</h1>
+          <p>Confirm this address to finish updating your account.</p>
+        </div>
+        <div id="alert" class="alert" role="alert" aria-live="polite"></div>
+        <form id="verify-form" novalidate>
+          <button class="btn" type="submit">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Confirm new email</span>
+          </button>
+        </form>
+        <p class="switch-link"><a href="signin.html">Back to sign in</a></p>
       </div>
-      <div id="alert" class="alert" role="alert"></div>
-      <form id="verify-form" novalidate>
-        <button class="btn" type="submit"><span class="spinner"></span>Confirm new email</button>
-      </form>
-      <p class="back"><a href="login.html">&larr; Back to sign in</a></p>
     </section>
   </main>
   <script src="auth.js"></script>

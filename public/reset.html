@@ -3,26 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1a3a" />
   <title>Set new password - Deployment Portal</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="auth.css" />
 </head>
 <body>
-  <header class="topbar" id="top"></header>
-  <main class="wrap">
-    <section class="hero" id="hero"></section>
-    <section class="card">
-      <div class="card-head">
-        <div class="big" data-ico="lock"></div>
-        <h2>Set a new password</h2>
-        <p>Choose a password with at least 8 characters</p>
+  <main class="auth-shell">
+    <aside class="hero" id="hero"></aside>
+    <section class="auth-main">
+      <a class="topbar mobile-brand" id="top" href="signin.html"></a>
+      <div class="auth-card">
+        <div class="card-head">
+          <span class="big" data-ico="lock" aria-hidden="true"></span>
+          <p class="eyebrow">SECURE YOUR ACCOUNT</p>
+          <h1>Set a new password</h1>
+          <p>Choose a password with at least 8 characters.</p>
+        </div>
+        <div id="alert" class="alert" role="alert" aria-live="polite"></div>
+        <form id="reset-form" novalidate>
+          <label class="field-label" for="password">New password</label>
+          <div class="field" data-icon="lock">
+            <input id="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" required />
+          </div>
+          <label class="field-label" for="confirm_password">Confirm new password</label>
+          <div class="field" data-icon="lock">
+            <input id="confirm_password" type="password" placeholder="Enter your password again" autocomplete="new-password" required />
+          </div>
+          <button class="btn" type="submit">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Update password</span>
+          </button>
+        </form>
+        <p class="switch-link"><a href="signin.html">Back to sign in</a></p>
       </div>
-      <div id="alert" class="alert" role="alert"></div>
-      <form id="reset-form" novalidate>
-        <div class="field" data-icon="lock"><input id="password" type="password" placeholder="New password (min 8 characters)" autocomplete="new-password" /></div>
-        <div class="field" data-icon="lock"><input id="confirm_password" type="password" placeholder="Confirm new password" autocomplete="new-password" /></div>
-        <button class="btn" type="submit"><span class="spinner"></span>Update password</button>
-      </form>
-      <p class="back"><a href="login.html">&larr; Back to sign in</a></p>
     </section>
   </main>
   <script src="auth.js"></script>

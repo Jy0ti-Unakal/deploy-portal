@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1a3a" />
+  <title>Deployment details - Deployment Portal</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" aria-label="Deployment Portal dashboard">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
+          <path d="M5 14.5A4.5 4.5 0 0 0 6 23h12a4 4 0 0 0 .7-7.9A7 7 0 0 0 5 14.5Z" transform="translate(0 -2)" />
+        </svg>
+      </span>
+      <span class="brand-copy"><b>Deployment Portal</b><small>Build, ship, and manage your applications</small></span>
+    </a>
+    <div class="top-right">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false"></button>
+      <span id="api-status" class="api-status" role="status" title="Checking API connection"><i aria-hidden="true"></i><span>Checking API</span></span>
+      <div class="avatar-menu">
+        <button id="avatar-menu-toggle" class="user-menu" type="button" aria-label="Account menu" aria-expanded="false" aria-haspopup="true" aria-controls="avatar-menu-panel">
+          <span id="avatar" class="avatar" aria-hidden="true">?</span>
+          <span class="user-menu-copy"><b id="user-name">Account</b><small id="user-email"></small></span>
+          <svg class="chevron" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+        </button>
+        <div id="avatar-menu-panel" class="avatar-menu-panel" role="menu" hidden>
+          <button id="settings-btn" type="button" role="menuitem">Account settings</button>
+          <button id="logout-btn" type="button" role="menuitem">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell detail-shell">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Deployments</a><span aria-hidden="true">/</span><span id="breadcrumb-name">Loading deployment…</span>
+    </nav>
+    <div id="detail-error" class="detail-error" role="alert" hidden></div>
+    <section class="detail-page-heading" aria-labelledby="detail-title">
+      <div class="detail-title-block">
+        <p class="eyebrow">APPLICATION</p>
+        <h1 id="detail-title">Loading deployment…</h1>
+        <p id="detail-source" class="page-subtitle"></p>
+      </div>
+      <div id="detail-status"></div>
+      <div class="detail-heading-actions">
+        <a id="open-app-btn" class="btn primary" target="_blank" rel="noopener noreferrer" hidden>Open application</a>
+        <button id="redeploy-top-btn" class="btn secondary" type="button" data-action="redeploy" hidden>Redeploy</button>
+      </div>
+    </section>
+
+    <section class="deployment-detail" aria-label="Deployment management">
+      <nav class="detail-tabs" role="tablist" aria-label="Deployment sections">
+        <button id="detail-tab-overview" type="button" role="tab" data-tab="overview" aria-controls="detail-panel-overview" aria-selected="true" tabindex="0">Overview</button>
+        <button id="detail-tab-deploys" type="button" role="tab" data-tab="deploys" aria-controls="detail-panel-deploys" aria-selected="false" tabindex="-1">Deploys</button>
+        <button id="detail-tab-logs" type="button" role="tab" data-tab="logs" aria-controls="detail-panel-logs" aria-selected="false" tabindex="-1">Logs</button>
+      </nav>
+      <div class="detail-content">
+        <section id="detail-panel-overview" class="detail-panel" role="tabpanel" aria-labelledby="detail-tab-overview" tabindex="0">
+          <div id="detail-overview-content"></div>
+        </section>
+        <section id="detail-panel-deploys" class="detail-panel" role="tabpanel" aria-labelledby="detail-tab-deploys" tabindex="0" hidden>
+          <div class="detail-panel-heading">
+            <div><p class="eyebrow">RELEASES</p><h2>Version history</h2><p id="ver-sub" class="panel-subtitle">Loading version history…</p></div>
+            <span class="count" id="ver-count"></span>
+          </div>
+          <div class="version-scroll detail-version-scroll" role="region" aria-label="Release history table" tabindex="0">
+            <table>
+              <thead><tr><th>Release</th><th>Image</th><th>State and commit</th><th>Started / finished</th><th>Duration</th><th class="align-right">Action</th></tr></thead>
+              <tbody id="ver-body"></tbody>
+            </table>
+          </div>
+          <p id="ver-empty" class="empty-note" hidden>No versions to show.</p>
+        </section>
+        <section id="detail-panel-logs" class="detail-panel" role="tabpanel" aria-labelledby="detail-tab-logs" tabindex="0" hidden>
+          <div class="detail-panel-heading logs-heading">
+            <div><p class="eyebrow">ACTIVITY</p><h2>Deployment logs <span class="sub" id="log-name"></span></h2></div>
+            <div class="logs-actions">
+              <button class="btn secondary sm" id="show-logs-btn" type="button" hidden>Show 200 lines</button>
+              <button class="btn secondary sm" id="auto-btn" type="button" aria-pressed="true">Auto-scroll: On</button>
+              <button class="btn secondary sm" id="copy-btn" type="button">Copy</button>
+              <button class="btn primary sm" id="retry-btn" type="button">Retry</button>
+            </div>
+          </div>
+          <div id="detail-log-summary" class="log-summary-grid"></div>
+          <div id="log-box" class="console detail-console" role="log" aria-live="polite" aria-relevant="additions text">Loading recent deployment activity…</div>
+        </section>
+      </div>
+      <footer id="detail-footer" class="detail-footer">
+        <button class="btn secondary" type="button" data-action="deploy" id="detail-deploy-btn" hidden>Deploy</button>
+        <button class="btn secondary" type="button" data-action="start" id="detail-start-btn" hidden>Start</button>
+        <button class="btn secondary" type="button" data-action="stop" id="detail-stop-btn" hidden>Stop</button>
+        <button class="btn secondary" type="button" data-action="rollback" id="detail-rollback-btn" title="Rollback unavailable" disabled>Rollback</button>
+        <button class="btn danger" type="button" data-action="delete" id="detail-delete-btn">Delete</button>
+      </footer>
+    </section>
+  </main>
+
+  <dialog id="confirm-modal" class="dialog-shell confirm-shell" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="dialog-card confirm-card">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">PLEASE CONFIRM</p><h2 id="confirm-title">Confirm action</h2></div>
+        <button id="confirm-close" class="icon-button" type="button" aria-label="Close confirmation dialog">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="19" height="19"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <p id="confirm-message" class="confirm-message"></p>
+      <div class="dialog-footer">
+        <button id="confirm-cancel" class="btn secondary" type="button">Cancel</button>
+        <button id="confirm-action" class="btn danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+  <script src="deployment.js"></script>
+</body>
+</html>
