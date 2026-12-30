@@ -5,6 +5,8 @@ const state = {
   me: null,
   loading: false,
   submitting: false,
+  selectedDeploymentId: null,
+  focusSelectedDeployment: false,
   cardSummaries: new Map(),
 };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -85,7 +87,8 @@ function deploymentCard(deployment) {
   const applicationAction = deployment.status === 'running' && url
     ? `<a class="btn secondary sm" data-card-action="open" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(deployment.name)}">Open</a>`
     : '';
-  return `<article class="deployment-card" data-card-id="${id}">
+  const selected = state.selectedDeploymentId === String(id);
+  return `<article class="deployment-card${selected ? ' is-selected' : ''}" data-card-id="${id}">
     <div class="deployment-card-header">
       <div class="deployment-identity">
         <span class="project-mark" aria-hidden="true">
@@ -135,6 +138,15 @@ function renderCards() {
     const selector = `[data-card-id="${focusTarget.id}"] [data-card-action="${focusTarget.action}"]`;
     const replacement = $('deployment-list').querySelector(selector);
     if (replacement && !replacement.disabled) replacement.focus({ preventScroll: true });
+  }
+  if (state.focusSelectedDeployment) {
+    const selected = [...$('deployment-list').children]
+      .find((card) => card.dataset.cardId === state.selectedDeploymentId);
+    if (selected) {
+      state.focusSelectedDeployment = false;
+      selected.scrollIntoView({ block: 'center' });
+      selected.querySelector('[data-card-action="manage"]')?.focus({ preventScroll: true });
+    }
   }
 }
 
@@ -266,11 +278,15 @@ $('deploy-form').addEventListener('submit', async (event) => {
       body: JSON.stringify({ name, repo_url: source }),
     });
     await api(`/deployments/${deployment.id}/deploy`, { method: 'POST' });
+    state.selectedDeploymentId = String(deployment.id);
+    state.focusSelectedDeployment = true;
+    state.query = '';
+    $('search').value = '';
     form.reset();
     $('name-error').textContent = '';
     $('form-error').textContent = '';
     $('deploy-modal').close();
-    location.href = `/deployment.html?id=${encodeURIComponent(deployment.id)}`;
+    await load();
   } catch (error) {
     if (/name .+ already taken|already taken/i.test(error.message)) {
       $('name-error').textContent = error.message;
@@ -347,7 +363,7 @@ $('logout-btn').addEventListener('click', async () => {
   try {
     await fetch('/api/auth/logout', { method: 'POST' });
   } finally {
-    location.href = '/login.html#signin';
+    location.href = '/';
   }
 });
 

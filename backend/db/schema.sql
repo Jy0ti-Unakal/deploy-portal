@@ -24,6 +24,10 @@ CREATE TABLE deployments (
     db_port           INTEGER UNIQUE CHECK (db_port BETWEEN 1024 AND 65535),
     status            VARCHAR(20)  NOT NULL DEFAULT 'pending'
                       CHECK (status IN ('pending','deploying','running','stopped','failed')),
+    deploy_stage      VARCHAR(20)
+                      CHECK (deploy_stage IS NULL OR deploy_stage IN
+                             ('queued','clone','build','provision','health','promote','live','failed')),
+    deploy_stage_at   TIMESTAMPTZ,
     app_container_id  VARCHAR(100),
     db_container_id   VARCHAR(100),
     db_password       VARCHAR(64),

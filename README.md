@@ -58,6 +58,11 @@ Create & Deploy -> validate GitHub URL -> status deploying (HTTP 202, runs in ba
    psql -U postgres -c "CREATE DATABASE deploy_portal;"
    psql -U postgres -d deploy_portal -f backend/db/schema.sql
    ```
+   For an existing installation, back up the database, then apply the stage-tracking migration
+   from the repository root before restarting the backend:
+   ```
+   psql -U postgres -d deploy_portal -f backend\db\phase5_deploy_stage.sql
+   ```
 2. Copy `backend/.env.example` to `backend/.env` and fill in your values.
    Generate `JWT_SECRET` with:
    ```
@@ -153,9 +158,9 @@ All `/api/deployments` routes require a signed-in session.
 ## Screenshots and UI notes
 
 Screenshots are not checked into the repository because dashboard content can include
-account-specific deployment names, URLs, and logs. For a presentation, capture the combined
-sign-in/create-account page, deployments dashboard, and dedicated deployment details page
-after replacing private account or repository details with safe demo data.
+account-specific deployment names, URLs, and logs. For a presentation, capture the public
+landing page, combined sign-in/create-account page, deployments dashboard, and dedicated
+deployment details page after replacing private account or repository details with safe demo data.
 
 - The interface uses an original cloud/release mark, system fonts, inline SVG icons, and a
   responsive light theme with an optional dark theme.
@@ -164,6 +169,10 @@ after replacing private account or repository details with safe demo data.
 - Sign in and account creation share one welcome page; the deployments dashboard stays focused
   on the project list and creation flow.
 - Each deployment opens a dedicated details page with Overview, Deploys, and Logs sections.
+- Starting a deploy, redeploy, or rollback opens a progress page that polls the recorded release
+  stage and recent logs; it reports health-check failures while retaining the existing release.
+- Visitors see the landing page at `/`; signed-in users see the dashboard at the same route.
+- The landing page describes the local Docker workflow and does not claim public hosting or HTTPS.
 
 ## Future work
 

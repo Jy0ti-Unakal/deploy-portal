@@ -350,7 +350,7 @@ async function launchCandidate(id, d, image, version) {
     });
     created = true;
     await candidate.start();
-    await addLog(id, `Candidate v${version.version} started on temporary port ${hostPort}`);
+    await addLog(id, `Candidate app container started (v${version.version}) on temporary port ${hostPort}`);
     await healthCheck(id, hostPort, candidateName);
     return { name: candidateName, hostPort, created };
   } catch (error) {
@@ -434,6 +434,7 @@ async function promoteCandidate(id, deployment, image, version, candidate, label
       await addLog(id, `Could not remove promoted candidate ${candidate.name}: ${error.message}`, 'warn');
     }
     await addLog(id, `${label} complete: now running ${image}`);
+    await addLog(id, `Live at http://localhost:${deployment.app_port}`);
   } catch (error) {
     error.stage = 'promote';
     if (oldRemoved && previousImage) {
@@ -484,7 +485,8 @@ async function swapApp(id, {
   let version;
   let candidate;
   let candidatePort = null;
-  let stage = 'clone';
+  let stage = isRollback ? 'provision' : 'clone';
+  const hasPreviousVersion = deployment.active_version !== null && deployment.active_version !== undefined;
 
   try {
     version = await startVersion(id, target, commitSha);
@@ -501,11 +503,14 @@ async function swapApp(id, {
 
     stage = 'provision';
     await ensureDeploymentDatabase(id, deployment);
+    await addLog(id, `Assigned ports: app ${deployment.app_port}, database ${deployment.db_port}`);
     await markStaged(version.id, target);
     stage = 'health';
     candidate = await launchCandidate(id, deployment, target, version);
     candidatePort = candidate.hostPort;
-    stage = 'promote';
+    if (hasPreviousVersion || isRollback) {
+      stage = 'promote';
+    }
     await promoteCandidate(id, deployment, target, version, candidate, label, previousStatus || deployment.status);
   } catch (error) {
     const err = error.stage ? error : stageError(error.message, stage, error);
@@ -532,7 +537,7 @@ async function swapApp(id, {
       if (currentState) {
         await db.query('UPDATE deployments SET app_container_id = NULL WHERE id = $1', [id]);
       }
-      await addLog(id, 'No active release is available', 'error');
+      await addLog(id, 'No earlier healthy version to roll back to', 'error');
     }
   } finally {
     if (candidatePort !== null) temporaryPorts.delete(candidatePort);

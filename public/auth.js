@@ -43,7 +43,7 @@
   }
   if ($('hero')) $('hero').innerHTML = `
     <div class="hero-inner">
-      <a class="brand-lockup" href="login.html" aria-label="Deployment Portal home">
+      <a class="brand-lockup" href="/" aria-label="Deployment Portal home">
         <span class="brand-mark">${svg('cloud', 24)}</span>
         <span>Deployment Portal</span>
       </a>
@@ -242,8 +242,8 @@
       alertBox('ok', 'Password updated. Sign in with your new password.' + detail);
     }
 
-    fetch('/').then((response) => {
-      if (response.ok && new URL(response.url).pathname === '/') location.href = '/';
+    fetch('/api/auth/me').then((response) => {
+      if (response.ok) location.href = '/';
     }).catch(() => {});
 
     wire(signInForm,
@@ -313,8 +313,8 @@
   const login = $('login-form');
   const reg = $('register-form');
   if (login || reg) {
-    fetch('/').then((r) => {
-      if (r.ok && new URL(r.url).pathname === '/') location.href = '/';
+    fetch('/api/auth/me').then((response) => {
+      if (response.ok) location.href = '/';
     }).catch(() => {});
   }
   if (login) {

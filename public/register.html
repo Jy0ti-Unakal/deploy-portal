@@ -6,10 +6,19 @@
   <meta name="theme-color" content="#0b1a3a" />
   <title>Create account - Deployment Portal</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <script src="theme.js"></script>
+  <link rel="stylesheet" href="auth.css" />
 </head>
 <body>
-  <p>Taking you to account creation. <a href="login.html">Continue</a></p>
+  <main class="redirect-shell">
+    <a class="redirect-brand" href="/" aria-label="Deployment Portal home">
+      <span class="redirect-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14.5A4.5 4.5 0 0 0 6 23h12a4 4 0 0 0 .7-7.9A7 7 0 0 0 5 14.5Z" transform="translate(0 -2)"/></svg>
+      </span>
+      <span>Deployment Portal</span>
+    </a>
+    <p>Taking you to account creation. <a href="/login.html#signup">Continue</a></p>
+    <a class="auth-home-link" href="/">Back to home</a>
+  </main>
   <script>location.replace('login.html' + location.search + '#signup');</script>
 </body>
 </html>

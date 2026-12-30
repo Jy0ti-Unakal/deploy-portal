@@ -444,6 +444,29 @@ a:hover { color: var(--link-hover); }
 
 .switch-link a { font-weight: 650; }
 
+.auth-home-link {
+  margin-top: var(--space-4);
+  color: var(--muted);
+  font-size: var(--font-small);
+  text-align: center;
+  text-decoration: none;
+}
+.auth-home-link:hover { color: var(--link); text-decoration: underline; }
+
+.redirect-shell {
+  display: grid;
+  min-height: 100vh;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  text-align: center;
+}
+.redirect-shell > p { margin: 0; color: var(--muted); }
+.redirect-brand { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--navy); font-size: var(--font-large); font-weight: 650; text-decoration: none; }
+.redirect-mark { display: grid; width: 42px; height: 42px; place-items: center; color: var(--blue); background: var(--soft-blue); border-radius: var(--radius-2); }
+.redirect-mark svg { width: 24px; height: 24px; }
+
 .legal-note {
   margin: var(--space-4) 0 0;
   color: var(--muted);

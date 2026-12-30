@@ -76,11 +76,11 @@ async function getOwned(id, userId) {
   return r.rows[0] || null;
 }
 
-// The dashboard page is only served to logged-in users
+// Show the landing page to visitors and the dashboard to signed-in users.
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 app.get('/', (req, res) => {
-  if (!readUser(req)) return res.redirect('/login.html');
-  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+  const page = readUser(req) ? 'index.html' : 'landing.html';
+  res.sendFile(path.join(PUBLIC_DIR, page));
 });
 app.get('/index.html', (req, res) => res.redirect('/'));
 app.use(express.static(PUBLIC_DIR, { index: false }));
@@ -397,7 +397,9 @@ function monitorDeployment(promise, id, label, previousStatus) {
     try {
       await deployer.addLog(id, `${label} failed unexpectedly: ${error.message}`, 'error');
       await db.query(
-        'UPDATE deployments SET status = $1, updated_at = NOW() WHERE id = $2',
+        `UPDATE deployments
+            SET status = $1, updated_at = NOW()
+          WHERE id = $2`,
         [previousStatus || 'failed', id]
       );
     } catch (reportError) {
@@ -486,7 +488,11 @@ app.post('/api/deployments', async (req, res) => {
 app.get('/api/deployments', async (req, res) => {
   try {
     const result = await db.query(
-      'SELECT * FROM deployments WHERE user_id = $1 ORDER BY created_at DESC',
+      `SELECT id, name, app_image, app_port, db_port, status, repo_url,
+              created_at, updated_at, active_version, last_healthy_version
+         FROM deployments
+        WHERE user_id = $1
+        ORDER BY created_at DESC`,
       [req.user.id]
     );
     res.json(result.rows);
@@ -559,7 +565,8 @@ app.post('/api/deployments/:id/deploy', async (req, res) => {
     if (!d) return res.status(404).json({ error: 'Deployment not found.' });
 
     const r = await db.query(
-      `UPDATE deployments SET status = 'deploying', updated_at = NOW()
+      `UPDATE deployments
+          SET status = 'deploying', updated_at = NOW()
        WHERE id = $1 AND user_id = $2 AND status IN ('pending','failed') RETURNING *`,
       [id, req.user.id]
     );
@@ -648,6 +655,14 @@ app.get('/api/deployments/:id/versions', async (req, res) => {
 app.get('/api/deployments/:id/summary', async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) return res.status(400).json({ error: 'Invalid id.' });
+  let lineLimit = null;
+  if (req.query.lines !== undefined) {
+    const rawLimit = String(req.query.lines);
+    if (!/^\d+$/.test(rawLimit) || !Number.isSafeInteger(Number(rawLimit)) || Number(rawLimit) < 1) {
+      return res.status(400).json({ error: 'Lines must be a positive integer.' });
+    }
+    lineLimit = Math.min(Number(rawLimit), 200);
+  }
   try {
     const d = await getOwned(id, req.user.id);
     if (!d) return res.status(404).json({ error: 'Deployment not found.' });
@@ -664,7 +679,38 @@ app.get('/api/deployments/:id/summary', async (req, res) => {
        ORDER BY version DESC LIMIT 1`,
       [id]
     );
-    res.json({ current: current.rows[0] || null, failed: failed.rows[0] || null });
+    const inProgress = await db.query(
+      `SELECT version, image, commit_sha, started_at
+         FROM deployment_versions
+        WHERE deployment_id = $1 AND status IN ('in_progress','staged')
+        ORDER BY version DESC LIMIT 1`,
+      [id]
+    );
+    const lastFailed = failed.rows[0] || null;
+    const summary = {
+      current: current.rows[0] || null,
+      failed: lastFailed,
+      last_failed: lastFailed,
+      in_progress: inProgress.rows[0] || null,
+      status: d.status,
+      app_port: d.app_port,
+      db_port: d.db_port,
+      name: d.name,
+      repo_url: d.repo_url,
+      app_image: d.app_image,
+    };
+    if (lineLimit !== null) {
+      const logs = await db.query(
+        `SELECT id, deployment_id, level, message, created_at
+           FROM deployment_logs
+          WHERE deployment_id = $1
+          ORDER BY created_at DESC, id DESC
+          LIMIT $2`,
+        [id, lineLimit]
+      );
+      summary.logs = logs.rows.reverse();
+    }
+    res.json(summary);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch deployment summary.' });
@@ -679,7 +725,8 @@ app.post('/api/deployments/:id/redeploy', async (req, res) => {
     const d = await getOwned(id, req.user.id);
     if (!d) return res.status(404).json({ error: 'Deployment not found.' });
     const r = await db.query(
-      `UPDATE deployments SET status = 'deploying', updated_at = NOW()
+      `UPDATE deployments
+          SET status = 'deploying', updated_at = NOW()
        WHERE id = $1 AND user_id = $2 AND status IN ('running','stopped') RETURNING *`,
       [id, req.user.id]
     );
@@ -714,7 +761,8 @@ app.post('/api/deployments/:id/rollback', async (req, res) => {
     }
 
     const r = await db.query(
-      `UPDATE deployments SET status = 'deploying', updated_at = NOW()
+      `UPDATE deployments
+          SET status = 'deploying', updated_at = NOW()
        WHERE id = $1 AND user_id = $2 AND status IN ('running','stopped') RETURNING *`,
       [id, req.user.id]
     );

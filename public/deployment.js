@@ -603,7 +603,7 @@ $('logout-btn').addEventListener('click', async () => {
   try {
     await fetch('/api/auth/logout', { method: 'POST' });
   } finally {
-    location.href = '/login.html#signin';
+    location.href = '/';
   }
 });
 document.addEventListener('click', (event) => {

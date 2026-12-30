@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1a3a" />
+  <meta name="description" content="A local self-service deployment portal for building and managing applications with Docker." />
+  <title>Deployment Portal - From repo to reality</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="landing.css" />
+</head>
+<body>
+  <header class="site-sidebar">
+    <a class="brand" href="/" aria-label="Deployment Portal home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14.5A4.5 4.5 0 0 0 6 23h12a4 4 0 0 0 .7-7.9A7 7 0 0 0 5 14.5Z" transform="translate(0 -2)"/></svg>
+      </span>
+      <span>Deployment Portal</span>
+    </a>
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-nav">
+      <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#home">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 8-7 8 7v8a1 1 0 0 1-1 1h-5v-6H8v6H3a1 1 0 0 1-1-1V9Z"/></svg>Home
+      </a>
+      <a class="nav-link" href="#how-it-works">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="4" cy="10" r="2"/><circle cx="16" cy="4" r="2"/><circle cx="16" cy="16" r="2"/><path d="M6 10h4a4 4 0 0 0 4-4M6 10h4a4 4 0 0 1 4 4"/></svg>How it works
+      </a>
+      <a class="nav-link" href="#features">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m10 2 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z"/><path d="m16 13 1.2 2.8L20 17l-2.8 1.2L16 21l-1.2-2.8L12 17l2.8-1.2L16 13Z"/></svg>Features
+      </a>
+      <div id="nav-actions" class="nav-actions">
+        <a id="nav-login" class="button button-outline" href="/login.html#signin">Login</a>
+        <a id="nav-signup" class="button button-primary" href="/login.html#signup">Create account</a>
+        <a id="nav-dashboard" class="button button-primary" href="/" hidden>Open dashboard</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="hero section-anchor">
+      <div class="hero-copy reveal">
+        <p class="eyebrow">One-click deployment tool.</p>
+        <h1>From repo to reality.</h1>
+        <p class="hero-tagline">Paste. Build. Live.</p>
+        <p class="hero-description">A straightforward way to build, health-check, and manage an application from your own machine.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="/login.html#signup">Get started <span aria-hidden="true">→</span></a>
+          <a class="button button-light-outline" href="/login.html#signin">Login</a>
+        </div>
+        <p class="local-note"><span class="local-dot" aria-hidden="true"></span>Runs locally with Docker Desktop</p>
+      </div>
+
+      <div class="pipeline-card reveal" role="img" aria-label="Illustration of a sample app moving through cloning, building, health check, and live deployment">
+        <div class="pipeline-card-top">
+          <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span class="preview-label">DEPLOY PREVIEW</span>
+          <span class="preview-menu" aria-hidden="true">···</span>
+        </div>
+        <div class="preview-project">
+          <span class="project-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.7 7.5 4.2 7.5-4.2M12 12v9"/></svg>
+          </span>
+          <span class="project-copy"><strong>sample-service</strong><small>main · latest commit</small></span>
+          <span class="live-badge"><i aria-hidden="true"></i>Live</span>
+        </div>
+        <div class="pipeline-visual">
+          <div class="pipeline-connector" aria-hidden="true"></div>
+          <span class="pipeline-traveler" aria-hidden="true"></span>
+          <div class="pipeline-stage">
+            <span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5" cy="10" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="15" cy="15" r="2"/><path d="M7 10h3a3 3 0 0 0 3-3M7 10h3a3 3 0 0 1 3 3"/></svg></span>
+            <span class="stage-title">Cloning</span><span class="stage-state">Source</span>
+          </div>
+          <div class="pipeline-stage">
+            <span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 5 5-3 3-5-5 3-3ZM9 7l4 4-8 8H2v-3l7-9Z"/></svg></span>
+            <span class="stage-title">Building</span><span class="stage-state">Image</span>
+          </div>
+          <div class="pipeline-stage">
+            <span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m10 2 6 2v5c0 4-2.6 6.7-6 9-3.4-2.3-6-5-6-9V4l6-2Z"/><path d="m7 9 2 2 4-4"/></svg></span>
+            <span class="stage-title">Health check</span><span class="stage-state">Verify</span>
+          </div>
+          <div class="pipeline-stage pipeline-stage-live">
+            <span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3a11 11 0 0 1 0 14M10 3a11 11 0 0 0 0 14"/></svg></span>
+            <span class="stage-title">Live</span><span class="stage-state">Ready</span>
+          </div>
+        </div>
+        <div class="preview-footer"><span><i class="tiny-check" aria-hidden="true">✓</i> Health check passed</span><span>Release v3</span></div>
+      </div>
+      <a class="scroll-cue" href="#how-it-works" aria-label="Scroll to how it works"><span aria-hidden="true">↓</span></a>
+    </section>
+
+    <section id="how-it-works" class="content-section section-anchor">
+      <div class="section-heading reveal">
+        <p class="eyebrow eyebrow-blue">A SIMPLE RELEASE PATH</p>
+        <h2>Launch your apps with one click.</h2>
+        <p>From a supported source to a health-checked release, with a clear view of what happened.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card reveal">
+          <span class="step-number">01</span>
+          <span class="step-art blue-art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="24" r="5"/><circle cx="36" cy="12" r="5"/><circle cx="36" cy="36" r="5"/><path d="M17 24h7a12 12 0 0 0 12-12M17 24h7a12 12 0 0 1 12 12"/></svg></span>
+          <h3>Paste your repo.</h3><p>Connect a public GitHub URL. A root Dockerfile or supported Node.js project can be built.</p>
+        </article>
+        <article class="step-card reveal">
+          <span class="step-number">02</span>
+          <span class="step-art teal-art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m24 5 17 9.5v19L24 43 7 33.5v-19L24 5Z"/><path d="m7.5 15 16.5 9 16.5-9M24 24v19"/><path d="m19 12 17 9.5"/></svg></span>
+          <h3>We build it.</h3><p>The portal builds a versioned Docker image from the repository.</p>
+        </article>
+        <article class="step-card reveal">
+          <span class="step-number">03</span>
+          <span class="step-art violet-art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m24 5 15 5v12c0 10-6.5 16.7-15 22-8.5-5.3-15-12-15-22V10l15-5Z"/><path d="m16 24 5 5 11-12"/></svg></span>
+          <h3>Health-checked release.</h3><p>The app must answer a health check before it is marked live; failed updates roll back.</p>
+        </article>
+        <article class="step-card reveal">
+          <span class="step-number">04</span>
+          <span class="step-art green-art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6a27 27 0 0 1 0 36M24 6a27 27 0 0 0 0 36"/></svg></span>
+          <h3>Live.</h3><p>Open your app, inspect logs, review versions, or roll back from its details page.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="features" class="content-section features-section section-anchor">
+      <div class="section-heading reveal">
+        <p class="eyebrow eyebrow-blue">BUILT FOR A CLEAR WORKFLOW</p>
+        <h2>Deploy smarter, not harder.</h2>
+        <p>Practical tools to understand each release and keep projects separated.</p>
+      </div>
+      <div class="features-grid">
+        <article class="feature-card reveal">
+          <span class="feature-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18m-9-9h18"/><circle cx="12" cy="12" r="9"/></svg></span>
+          <h3>One-click deploy</h3><p>Start a repository deployment from your project dashboard.</p>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span>
+          <h3>Isolated PostgreSQL</h3><p>Each application gets its own database and private Docker network.</p>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg></span>
+          <h3>Health checks and rollback</h3><p>Check the candidate before promotion; failed updates keep the previous release.</p>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/><path d="M8 12h8m-4-4v8"/></svg></span>
+          <h3>Version history</h3><p>Review releases and their commit SHAs, then roll back to a healthy version.</p>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V6m0 12h17M8 15l3-4 3 2 5-7"/></svg></span>
+          <h3>Live logs and failure details</h3><p>See logs, failed stage, error category, exit code, and output tail.</p>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0m3-12a3 3 0 0 1 0 6m1 1a5 5 0 0 1 3 5"/></svg></span>
+          <h3>Private projects per user</h3><p>Signed-in users see and manage only their own deployment projects.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="highlight-band">
+      <div class="highlight-inner reveal">
+        <span class="highlight-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v9m0 14v9M4 20h9m14 0h9M8.7 8.7l6.4 6.4m9.8 9.8 6.4 6.4m0-22.6-6.4 6.4m-9.8 9.8-6.4 6.4"/><circle cx="20" cy="20" r="6"/></svg></span>
+        <div><p class="eyebrow">A BETTER WAY TO SHIP</p><h2>Ship it fast. Ship it right.</h2></div>
+        <a class="button button-light-outline" href="/login.html#signup">Try the portal <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div class="final-cta-card reveal">
+        <p class="eyebrow eyebrow-blue">YOUR NEXT RELEASE STARTS HERE</p>
+        <h2>Click deploy. Done.</h2>
+        <p>Create a portal account and manage your first application from one place.</p>
+        <div class="final-actions">
+          <a class="button button-primary" href="/login.html#signup">Create account</a>
+          <a class="button button-neutral" href="/login.html#signin">Login</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="/">Deployment Portal</a>
+    <span>College mini-project</span>
+    <div><a href="/login.html#signin">Login</a><a href="/login.html#signup">Create account</a></div>
+  </footer>
+  <script src="landing.js"></script>
+</body>
+</html>
